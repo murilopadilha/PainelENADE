@@ -1,46 +1,33 @@
-# Painel ENADE — Grupo 05
+# Painel ENADE (Grupo 05)
 
-Aplicação web acadêmica para gestão e acompanhamento dos indicadores do ENADE da Universidade La Salle. O projeto atende ao recorte **R14 — Psicologia e Serviço Social** e foi construído com uma arquitetura PHP simples, adequada à disciplina de Desenvolvimento para Web.
+Projeto da disciplina de Desenvolvimento para Web da Universidade La Salle. O painel permite consultar indicadores do ENADE por curso e edição e acompanhar ações de melhoria de cada oferta.
 
-## Identificação
+O grupo é formado por Gustavo Silveira, Victor Deckmann, Murilo Padilha e Gabriel Mello.
 
-- Instituição: Universidade La Salle
-- Projeto: Painel ENADE — Gestão por Indicadores
-- Grupo: 05
-- Recorte: R14
-- Integrantes: Gustavo Silveira, Victor Deckmann, Murilo Padilha e Gabriel Mello
-- Ofertas: O27 — Psicologia — Bacharelado — Educação Presencial; O29 — Serviço Social — Bacharelado — Educação a Distância
+## Recorte e dados
 
-## Origem e cobertura dos dados
+O recorte R14 reúne duas ofertas.
 
-O enunciado original menciona resultados oficiais de 2014 a 2023. O pacote complementar disponibilizado pelo professor contém a base didática híbrida de 2015 a 2025, adotada neste projeto conforme as instruções do recorte R14.
+- Psicologia (O27), bacharelado presencial.
+- Serviço Social (O29), bacharelado a distância.
 
-`banco/dados_iniciais.sql` contém os **22 registros do R14**, com 11 edições por oferta, **4 oficiais** do Inep e **18 simulados** para fins didáticos. A origem está registrada no SQL e identificada na edição selecionada, na síntese, na tabela e no gráfico. Os resultados simulados também recebem um aviso no painel.
+O enunciado menciona a base oficial de 2014 a 2023. Para o R14, usamos a base didática de 2015 a 2025 que o professor disponibilizou. São 22 registros, 11 por oferta, com 4 resultados oficiais do Inep e 18 simulados.
 
-## Funcionalidades
+O painel identifica a origem de cada resultado. A opção de exibir apenas resultados oficiais filtra a tabela e o gráfico do histórico. Os indicadores e a síntese continuam mostrando a edição selecionada. A participação é calculada por `participantes / inscritos × 100` e fica indisponível quando não há inscritos.
 
-- Login no banco com `password_hash`/`password_verify`, sessão nativa, regeneração do identificador, logout e proteção de todas as páginas internas.
-- Dashboard responsivo com filtros de oferta e edição, recorte R14, cards, classificação transparente de acompanhamento, desempenho, síntese, histórico obrigatório, gráfico SVG e cobertura calculada no banco.
-- Opção “Exibir somente resultados oficiais no histórico”, aplicada à tabela e ao gráfico. Os cards e a síntese mantêm a edição selecionada. O gráfico usa traços interrompidos nos trechos que incluem simulação.
-- Estado explícito “Sem dados para esta oferta/edição.” quando não há resultado.
-- CRUD completo de ações: cadastro, listagem, detalhe, edição e exclusão confirmada.
-- Upload opcional de PDF, PNG, JPG ou JPEG, até 2 MiB, com acesso autenticado e opções de manter, substituir e remover o arquivo.
-- Proteção CSRF em operações de escrita, consultas preparadas e escape de saída HTML.
-- Bootstrap 5.3.3 armazenado localmente; gráfico sem dependências externas.
+Depois de entrar, é possível cadastrar, consultar, editar e excluir ações de acompanhamento. Cada ação está ligada à oferta e pode ter um anexo.
 
-## Tecnologias
+## Tecnologias e pré-requisitos
 
-PHP, PDO, MySQL ou MariaDB, HTML, CSS, Bootstrap 5.3.3 e JavaScript puro.
-
-## Pré-requisitos
+O projeto usa HTML, CSS, Bootstrap 5.3.3, JavaScript e PHP com PDO. O Bootstrap já está incluído em `app/assets/`.
 
 - PHP 8.1 ou superior com `PDO`, `pdo_mysql` e `fileinfo`. Confira com `php -v` e `php -m`.
-- MySQL 8.0.16 ou superior na série 8, ou MariaDB 10.4 ou superior, com seu cliente SQL no terminal.
+- MySQL 8.0.16 ou superior na série 8, ou MariaDB 10.4 ou superior, com o cliente de linha de comando.
 - Navegador moderno.
 
 ### macOS com Apple Silicon
 
-Com [Homebrew](https://brew.sh/) instalado:
+Use estes comandos se você já tem o [Homebrew](https://brew.sh/).
 
 ```bash
 brew install php mysql
@@ -49,49 +36,49 @@ php -v
 mysql --version
 ```
 
-### Ubuntu/Debian com MariaDB
+### Ubuntu ou Debian com MariaDB
 
 ```bash
 sudo apt update
 sudo apt install php-cli php-mysql mariadb-server
 ```
 
-No Windows, uma instalação de PHP e MySQL/MariaDB ou um ambiente local como XAMPP pode fornecer os mesmos pré-requisitos. Os comandos abaixo usam o servidor embutido do PHP. Veja os ambientes validados em **Limitações conhecidas**.
+No Windows, você pode usar o XAMPP ou instalar o PHP e o banco separadamente.
 
-## Instalação
+## Instalação e execução
 
-Execute os comandos na pasta que contém este README, tanto no repositório quanto na distribuição. Use um banco local dedicado à demonstração. Com MariaDB, use o cliente `mariadb` no lugar de `mysql`. Se o administrador local do MariaDB for autenticado pelo sistema, use `sudo mariadb` nos passos administrativos.
+Rode os comandos a partir da pasta que contém este README e use um banco dedicado ao projeto. Com MariaDB, troque `mysql` por `mariadb`. Se a conta administrativa do MariaDB usar a autenticação do sistema, use `sudo mariadb` nos passos administrativos.
 
-1. Crie banco e tabelas com um usuário administrativo do MySQL:
+1. Crie o banco `painel_enade` e suas tabelas.
 
    ```bash
    mysql -u root -p < banco/estrutura.sql
    ```
 
-2. Crie um usuário local exclusivo e conceda acesso ao banco:
+2. Abra o cliente como administrador com `mysql -u root -p`. Troque a senha de exemplo pela que você vai usar e execute o SQL.
 
    ```sql
    CREATE USER 'painel_enade'@'localhost' IDENTIFIED BY 'escolha-uma-senha-local';
    GRANT SELECT, INSERT, UPDATE, DELETE ON painel_enade.* TO 'painel_enade'@'localhost';
    ```
 
-   Para executar o bloco acima: `mysql -u root -p`.
-
-3. Carregue os dados iniciais:
+3. Carregue as ofertas, os resultados, a conta de demonstração e as ações de exemplo.
 
    ```bash
    mysql -u painel_enade -p painel_enade < banco/dados_iniciais.sql
    ```
 
-4. Crie a configuração local (ela é ignorada pelo Git):
+4. Copie a configuração de exemplo.
 
    ```bash
    cp app/config/config.example.php app/config/config.php
    ```
 
-   Edite `app/config/config.php`. Na instalação padrão, use host `127.0.0.1`, porta `3306`, banco e usuário `painel_enade` e a senha escolhida no passo 2. Mantenha esse arquivo local.
+   Edite `app/config/config.php` e informe a senha escolhida no passo 2. A configuração padrão usa host `127.0.0.1`, porta `3306` e `painel_enade` como nome do banco e do usuário. Esse arquivo fica apenas na sua máquina.
 
-5. Inicie o servidor embutido do PHP:
+   Para configurar o projeto sem criar esse arquivo, use as variáveis `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` e `APP_BASE_URL`.
+
+5. Inicie o servidor embutido do PHP.
 
    ```bash
    php -d display_errors=0 -d log_errors=1 -d upload_max_filesize=2M -d post_max_size=8M \
@@ -100,23 +87,12 @@ Execute os comandos na pasta que contém este README, tanto no repositório quan
 
 6. Acesse [http://127.0.0.1:8000](http://127.0.0.1:8000).
 
-Também é possível configurar sem criar `config.php`, usando `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` e `APP_BASE_URL` como variáveis de ambiente.
+### Conta de demonstração
 
-## Credenciais de demonstração
+- Usuário `demo`
+- Senha `Enade@2026`
 
-- Usuário: `demo`
-- Senha: `Enade@2026`
-
-A senha é armazenada apenas como hash bcrypt no SQL. Essas são credenciais fictícias locais, não credenciais reais da instituição.
-
-## Banco de dados
-
-- `banco/estrutura.sql`: cria o banco `painel_enade`, tabelas, chaves, índices e restrições.
-- `banco/dados_iniciais.sql`: usuário de demonstração, ofertas O27/O29, os 22 resultados reconciliados e duas ações fictícias claramente identificadas.
-
-A interface calcula participação por `participantes / inscritos × 100`, tratando divisão por zero. O valor arredondado de duas casas também é armazenado para preservar literalmente o CSV e é protegido por uma restrição de consistência. `DECIMAL(8,5)` preserva o conceito contínuo e `DECIMAL(10,5)` preserva notas como `51.55465`. A combinação oferta/ano é única.
-
-Consultas úteis de conferência após a carga:
+### Conferir a carga do banco
 
 ```sql
 SELECT COUNT(*) AS ofertas FROM ofertas;                           -- esperado: 2
@@ -125,18 +101,15 @@ SELECT origem_dado, COUNT(*) FROM resultados GROUP BY origem_dado; -- 4 oficiais
 SELECT o.codigo_oferta, r.* FROM resultados r JOIN ofertas o ON o.id = r.oferta_id ORDER BY o.id, r.ano;
 ```
 
-## Uploads e anexos
+## Anexos
 
-- Formatos aceitos: PDF, PNG, JPG e JPEG. O limite é de 2 MiB (2.097.152 bytes). A página 2 do enunciado menciona 5 MB. O projeto segue o limite de 2 MB das seções específicas das páginas 4 e 7.
-- Extensão e MIME real são validados no servidor.
-- O nome original aparece na interface; o nome armazenado é aleatório para uploads do usuário.
-- Arquivos ficam em `app/uploads/`. O roteador aplica o bloqueio de acesso direto no servidor embutido e o projeto inclui uma regra `.htaccess` para instalações Apache que aceitam essa configuração.
-- A interface entrega o conteúdo somente pela rota autenticada `acoes/anexo.php`. Em Nginx, configure também a negação direta de `/uploads/`.
-- Ao substituir/remover um anexo, o arquivo antigo é excluído somente depois da atualização bem-sucedida no banco.
-- Ao excluir uma ação, primeiro o registro é excluído em transação; depois o arquivo associado é removido. Falhas são registradas no log do PHP.
-- `exemplo-plano-acompanhamento.pdf` é material fictício de demonstração e está identificado dessa forma no próprio arquivo e no cadastro.
+O sistema aceita PDF, PNG, JPG e JPEG de até 2 MiB (2.097.152 bytes) e confere a extensão e o tipo do arquivo no servidor. Esse limite segue as páginas 4 e 7 do enunciado. A página 2 menciona 5 MB.
 
-O PHP precisa de permissão de escrita em `app/uploads/`. Para configurar o PHP por `php.ini`, use:
+O PHP precisa de permissão de escrita em `app/uploads/`. Os anexos são abertos pelo detalhe da ação após o login, pela rota `acoes/anexo.php`. O servidor embutido bloqueia o acesso direto. Em Apache, use a regra `.htaccess` incluída na pasta. Em Nginx, bloqueie o acesso direto a `/uploads/` na configuração do servidor.
+
+Quando uma ação é excluída ou seu anexo é removido ou substituído, o arquivo antigo é apagado após a alteração no banco. Se o PHP não conseguir apagar o arquivo, registra a falha no log. O arquivo `exemplo-plano-acompanhamento.pdf` faz parte de uma ação fictícia de demonstração.
+
+Se preferir configurar os limites no `php.ini`, use os valores abaixo.
 
 ```ini
 file_uploads = On
@@ -144,61 +117,33 @@ upload_max_filesize = 2M
 post_max_size = 8M
 ```
 
-`upload_max_filesize` limita cada arquivo. `post_max_size` limita a requisição inteira, incluindo os campos e a codificação do formulário, portanto precisa ser maior que o limite individual. O comando de execução aplica esses valores no servidor embutido e envia os erros do PHP ao log para que o aplicativo possa responder com uma mensagem de tamanho quando exceder o limite total. Após ajustes no `php.ini`, reinicie o servidor.
+`post_max_size` inclui o arquivo e os demais campos do formulário, por isso precisa ser maior que `upload_max_filesize`. Reinicie o servidor se alterar o `php.ini`.
 
-## Estrutura da distribuição
+## Estrutura da entrega
 
 ```text
 README.md
-app/
-  index.php, login.php, logout.php, dashboard.php
-  config/       configuração e PDO
-  includes/     autenticação, funções e layout reutilizável
-  acoes/        CRUD e entrega autenticada de anexos
-  assets/       CSS, JavaScript e Bootstrap local
-  uploads/      anexos protegidos
-banco/          estrutura.sql e dados_iniciais.sql
-docs/           contribuicoes.pdf
+app/                         aplicação, assets e anexo de exemplo
+banco/estrutura.sql          criação do banco e das tabelas
+banco/dados_iniciais.sql      dados de demonstração
+docs/contribuicoes.pdf        contribuições da equipe
 ```
 
-## Segurança e validações
+## Limitações
 
-- Prepared statements em todas as consultas com entrada do usuário.
-- Validação de identificadores, ofertas, campos obrigatórios, datas e situações no servidor.
-- Saída escapada com `htmlspecialchars`.
-- Token CSRF em login, logout, criação, edição e exclusão.
-- Cookie de sessão `HttpOnly`, `SameSite=Lax` e `Secure` quando HTTPS estiver ativo.
-- Uploads sem tipos executáveis e com `X-Content-Type-Options: nosniff` na entrega.
+O painel cobre apenas o recorte R14 e usa uma única conta local de demonstração. O ambiente testado usa PHP 8.3 e MySQL 8.4.
 
-## Checklist de testes manuais
+## Preparar a entrega (somente no repositório)
 
-1. login correto e incorreto; acesso direto a `dashboard.php`; logout;
-2. filtros de ambas as ofertas e todos os anos, inclusive um estado sem dados quando aplicável;
-3. alternância entre série completa e somente registros oficiais no histórico, incluindo oferta com apenas uma edição oficial;
-4. conferência visual dos cards, histórico, gráfico, desempenho, síntese e cobertura;
-5. cadastro, detalhe, edição e exclusão de ação;
-6. upload válido, arquivo maior que 2 MiB, extensão inválida, MIME divergente, manutenção, substituição e remoção;
-7. tentativa de abrir anexo sem autenticação;
-8. recarregamento para confirmar persistência;
-9. larguras de desktop e celular; console do navegador sem erros;
-10. `find app -name '*.php' -print0 | xargs -0 -n1 php -l`.
+O roteiro da apresentação está em `docs/roteiro-demonstracao.md`. Para conferir a carga com o CSV do recorte, use `php scripts/comparar_csv_mysql.php` com o banco configurado. Para conferir a sintaxe do PHP, use `find app -name '*.php' -print0 | xargs -0 -n1 php -l`.
 
-## Limitações conhecidas
-
-- A execução foi validada com PHP 8.3 e MySQL 8.4 em contêineres isolados, usando o servidor embutido do PHP e o Chrome. As instruções de instalação nativa, o MariaDB e outras combinações de versões são opções de compatibilidade sem validação prática nesta etapa.
-- A demonstração usa a base didática híbrida e uma conta local única.
-
-## Desenvolvimento e empacotamento — somente no repositório
-
-Esta seção usa arquivos de desenvolvimento que ficam fora da distribuição. Com o banco carregado e a conexão configurada, rode `php scripts/comparar_csv_mysql.php`. O resultado esperado é de 462 campos comparados sem divergência em 22 registros, dos quais 4 são oficiais e 18 simulados.
-
-O roteiro de até oito minutos está em `docs/roteiro-demonstracao.md`. Use uma ação temporária para testar exclusão. Se a ação inicial já tiver sido excluída, restaure o arquivo abaixo e faça uma nova carga em um banco descartável. Reaplicar a carga em um banco usado pode sobrescrever as ações iniciais.
+Para demonstrar a exclusão, use uma ação temporária. Se apagar a ação inicial, recupere o PDF com o comando abaixo e carregue os dados em um banco novo. Reaplicar a carga em um banco em uso pode sobrescrever as ações iniciais.
 
 ```bash
 cp materiais/anexos/exemplo-plano-acompanhamento.pdf app/uploads/
 ```
 
-Preencha `docs/contribuicoes.txt` com as atividades efetivamente realizadas por cada um dos quatro integrantes e revise o texto com a equipe. No macOS, gere o PDF e confira o conteúdo e o limite de duas páginas:
+Registre as contribuições de cada integrante em `docs/contribuicoes.txt`. No macOS, gere o PDF e confira se ele tem até duas páginas.
 
 ```bash
 cupsfilter -m application/pdf docs/contribuicoes.txt > docs/contribuicoes.pdf.tmp &&
@@ -206,7 +151,7 @@ cupsfilter -m application/pdf docs/contribuicoes.txt > docs/contribuicoes.pdf.tm
 open docs/contribuicoes.pdf
 ```
 
-Com `zip` e `unzip` disponíveis, gere e valide o pacote do Grupo 05:
+Com `zip` e `unzip` instalados, gere o pacote do Grupo 05 e confira seu conteúdo.
 
 ```bash
 ./scripts/gerar-zip.sh 05
@@ -214,4 +159,4 @@ unzip -t DW_Grupo05_PainelENADE.zip
 unzip -l DW_Grupo05_PainelENADE.zip
 ```
 
-O script exige que a pendência seja removida do texto e que o PDF esteja atualizado. O ZIP contém apenas a árvore da distribuição e copia o PDF de demonstração a partir da referência, mesmo se o arquivo de trabalho em `app/uploads/` tiver sido removido. Antes do envio, extraia o ZIP em outra pasta e confirme o login e a abertura do anexo inicial em um banco limpo.
+O script exige o texto de contribuições preenchido e o PDF atualizado. Ele inclui a cópia de referência do anexo inicial. Antes de enviar, extraia o ZIP em outra pasta e confira se o login e o anexo de exemplo funcionam com um banco limpo.
