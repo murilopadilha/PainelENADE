@@ -13,7 +13,7 @@ Aplicação web acadêmica para gestão e acompanhamento dos indicadores do ENAD
 
 ## Origem e cobertura dos dados
 
-O enunciado original menciona resultados oficiais de 2014 a 2023. O pacote disponibilizado contém uma base didática híbrida de 2015 a 2025. O projeto usa esse pacote híbrido como interpretação dos materiais fornecidos, sujeita à confirmação do professor.
+O enunciado original menciona resultados oficiais de 2014 a 2023. O pacote complementar disponibilizado pelo professor contém a base didática híbrida de 2015 a 2025, adotada neste projeto conforme as instruções do recorte R14.
 
 `banco/dados_iniciais.sql` contém os **22 registros do R14**, com 11 edições por oferta, **4 oficiais** do Inep e **18 simulados** para fins didáticos. A origem está registrada no SQL e identificada na edição selecionada, na síntese, na tabela e no gráfico. Os resultados simulados também recebem um aviso no painel.
 
@@ -206,7 +206,7 @@ cupsfilter -m application/pdf docs/contribuicoes.txt > docs/contribuicoes.pdf.tm
 open docs/contribuicoes.pdf
 ```
 
-Com `zip` e `unzip` disponíveis, gere e valide o pacote. O número 05 é provisório. Se a identificação final for diferente, alinhe as referências do projeto e passe os dois dígitos confirmados ao script.
+Com `zip` e `unzip` disponíveis, gere e valide o pacote do Grupo 05:
 
 ```bash
 ./scripts/gerar-zip.sh 05
