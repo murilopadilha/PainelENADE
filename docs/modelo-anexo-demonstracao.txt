@@ -1,0 +1,14 @@
+UNIVERSIDADE LA SALLE
+PAINEL ENADE - GRUPO 05 - RECORTE R14
+
+MATERIAL FICTICIO DE DEMONSTRACAO
+
+Titulo: Plano de acompanhamento dos componentes
+
+Este arquivo existe exclusivamente para demonstrar o fluxo de anexos do CRUD.
+Nao representa um plano institucional real, nao contem resultados do ENADE e nao
+atribui qualquer atividade aos integrantes do grupo.
+
+Antes de usar uma acao na apresentacao, a equipe deve validar o conteudo e, se
+necessario, substituir este exemplo por material aprovado.
+

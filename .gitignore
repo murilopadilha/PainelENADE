@@ -1,0 +1,10 @@
+.DS_Store
+app/config/config.php
+app/uploads/*
+!app/uploads/.gitkeep
+!app/uploads/.htaccess
+!app/uploads/index.php
+!app/uploads/exemplo-plano-acompanhamento.pdf
+DW_Grupo05_PainelENADE.zip
+*.log
+
