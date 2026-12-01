@@ -9,5 +9,5 @@
 7. Executar lint, verificações SQL, testes HTTP/fluxos, responsividade e reconciliação automatizada com o CSV quando ele estiver disponível.
 8. Finalizar README, relatório de contribuições, roteiro e empacotamento reprodutível.
 
-Estado: materiais analisados, 22 registros reconciliados em 462 comparações, interface revisada contra o protótipo e testes de integração/Chrome concluídos. Resta somente o preenchimento das contribuições reais pela equipe.
+Estado: os 22 registros da base híbrida foram reconciliados em 462 comparações. O enunciado menciona a base oficial de 2014 a 2023 e o projeto usa o pacote híbrido de 2015 a 2025, sujeito a confirmação do professor. Antes da entrega, a equipe deve completar as contribuições reais, confirmar o número do grupo e ensaiar a apresentação.
 

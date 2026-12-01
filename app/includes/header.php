@@ -21,13 +21,12 @@ $activePage = $activePage ?? '';
             <a class="<?= $activePage === 'dashboard' ? 'active' : '' ?>" href="<?= e(url('dashboard.php')) ?>"><span aria-hidden="true">▦</span> Painel ENADE</a>
             <a href="<?= e(url('dashboard.php#historico')) ?>"><span aria-hidden="true">▤</span> Resultados</a>
             <a class="<?= $activePage === 'acoes' ? 'active' : '' ?>" href="<?= e(url('acoes/index.php')) ?>"><span aria-hidden="true">✓</span> Ações de acompanhamento</a>
-            <a href="<?= e(url('acoes/index.php')) ?>"><span aria-hidden="true">⌁</span> Anexos</a>
         </nav>
         <div class="sidebar-meta"><span>Grupo 05 · Recorte R14</span><strong>Psicologia e Serviço Social</strong><small>Base didática ENADE · 2015–2025</small></div>
     </aside>
     <div class="app-main">
         <header class="topbar">
-            <button class="menu-button" type="button" data-sidebar-toggle aria-label="Abrir menu">☰</button>
+            <button class="menu-button" type="button" data-sidebar-toggle aria-controls="sidebar" aria-expanded="false" aria-label="Abrir menu">☰</button>
             <div><p class="eyebrow">Gestão por indicadores</p><h1><?= e($pageTitle) ?></h1><small class="topbar-subtitle">Acompanhamento do desempenho por oferta de curso e edição</small></div>
             <div class="user-menu"><div class="user-avatar"><?= e(strtoupper(substr(current_user_name(), 0, 1))) ?></div><div><strong><?= e(current_user_name()) ?></strong><small>Usuário autenticado</small></div><form method="post" action="<?= e(url('logout.php')) ?>"><input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><button class="btn btn-sm btn-outline-secondary" type="submit">Sair</button></form></div>
         </header>

@@ -13,7 +13,11 @@ if (!$action) {
 $offers = all_offers();
 $errors = [];
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+$isPost = $_SERVER['REQUEST_METHOD'] === 'POST';
+if ($isPost && action_post_too_large()) {
+    http_response_code(413);
+    $errors['form'] = 'O formulário excede o limite de envio do PHP. Use um anexo de até 2 MiB e confira a configuração de upload no README.';
+} elseif ($isPost) {
     verify_csrf();
     $errors = validate_action($_POST);
     $newUpload = [null, null];
@@ -28,10 +32,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($removeAttachment && $action['anexo_armazenado']) remove_stored_file($action['anexo_armazenado']);
             flash('success', 'Ação atualizada com sucesso.');
             redirect('acoes/visualizar.php?id=' . $id);
+        } catch (UploadException $exception) {
+            $errors['anexo'] = $exception->getMessage();
         } catch (Throwable $exception) {
             if ($newUpload[1]) remove_stored_file($newUpload[1]);
-            $errors['anexo'] = $exception instanceof UploadException ? $exception->getMessage() : 'Não foi possível atualizar a ação.';
-            if (!$exception instanceof UploadException) error_log($exception->getMessage());
+            http_response_code(500);
+            $errors['form'] = 'Não foi possível atualizar a ação. Tente novamente.';
+            error_log($exception->getMessage());
         }
     }
 }

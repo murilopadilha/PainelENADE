@@ -11,38 +11,32 @@ Aplicação web acadêmica para gestão e acompanhamento dos indicadores do ENAD
 - Integrantes: Gustavo Silveira, Victor Deckmann, Murilo Padilha e Gabriel Mello
 - Ofertas: O27 — Psicologia — Bacharelado — Educação Presencial; O29 — Serviço Social — Bacharelado — Educação a Distância
 
-## Estado dos dados e decisões adotadas
+## Origem e cobertura dos dados
 
-Os materiais originais estão preservados em `materiais/`. Foram lidos integralmente o PDF de sete páginas, as instruções, a metodologia, o dicionário, o CSV R14 e o protótipo visual. `banco/dados_iniciais.sql` contém os **22 registros literais** de `R14_enade_2015_2025.csv`: 11 por oferta, quatro oficiais e 18 simulados. Inscritos, participantes, percentuais, notas, conceitos, sínteses e todos os metadados de geração/fonte foram reconciliados automaticamente, sem divergências.
+O enunciado original menciona resultados oficiais de 2014 a 2023. O pacote disponibilizado contém uma base didática híbrida de 2015 a 2025. O projeto usa esse pacote híbrido como interpretação dos materiais fornecidos, sujeita à confirmação do professor.
 
-Foram adotadas as seguintes decisões para divergências já documentadas:
-
-- período: 2015 a 2025, conforme a base didática mais recente;
-- upload: limite de 2 MB, por ser a regra técnica mais restritiva;
-- dados simulados: sempre identificados como “Simulado didático”, acompanhados de alerta; nunca são descritos como resultados oficiais;
-- ações: relacionadas à oferta, independentemente do ano selecionado.
+`banco/dados_iniciais.sql` contém os **22 registros do R14**, com 11 edições por oferta, **4 oficiais** do Inep e **18 simulados** para fins didáticos. A origem está registrada no SQL e identificada na edição selecionada, na síntese, na tabela e no gráfico. Os resultados simulados também recebem um aviso no painel.
 
 ## Funcionalidades
 
 - Login no banco com `password_hash`/`password_verify`, sessão nativa, regeneração do identificador, logout e proteção de todas as páginas internas.
 - Dashboard responsivo com filtros de oferta e edição, recorte R14, cards, classificação transparente de acompanhamento, desempenho, síntese, histórico obrigatório, gráfico SVG e cobertura calculada no banco.
-- Identificação visual de registros oficiais e simulados e opção “Somente oficiais”.
+- Opção “Exibir somente resultados oficiais no histórico”, aplicada à tabela e ao gráfico. Os cards e a síntese mantêm a edição selecionada. O gráfico usa traços interrompidos nos trechos que incluem simulação.
 - Estado explícito “Sem dados para esta oferta/edição.” quando não há resultado.
 - CRUD completo de ações: cadastro, listagem, detalhe, edição e exclusão confirmada.
-- Upload opcional de PDF/PNG/JPG/JPEG, até 2 MB, com validação de extensão, MIME e tamanho; nomes aleatórios; acesso autenticado; manutenção, substituição e remoção.
+- Upload opcional de PDF, PNG, JPG ou JPEG, até 2 MiB, com acesso autenticado e opções de manter, substituir e remover o arquivo.
 - Proteção CSRF em operações de escrita, consultas preparadas e escape de saída HTML.
 - Bootstrap 5.3.3 armazenado localmente; gráfico sem dependências externas.
 
 ## Tecnologias
 
-PHP 8+, MySQL 8+ ou MariaDB 10.4+, PDO, HTML5, CSS3, Bootstrap 5.3.3 e JavaScript puro.
+PHP, PDO, MySQL ou MariaDB, HTML, CSS, Bootstrap 5.3.3 e JavaScript puro.
 
 ## Pré-requisitos
 
-- PHP 8.0 ou superior com extensões `pdo_mysql` e `fileinfo`.
-- MySQL 8+ ou MariaDB 10.4+.
+- PHP 8.1 ou superior com `PDO`, `pdo_mysql` e `fileinfo`. Confira com `php -v` e `php -m`.
+- MySQL 8.0.16 ou superior na série 8, ou MariaDB 10.4 ou superior, com seu cliente SQL no terminal.
 - Navegador moderno.
-- `zip` para gerar o pacote final.
 
 ### macOS com Apple Silicon
 
@@ -55,18 +49,18 @@ php -v
 mysql --version
 ```
 
-### Ubuntu/Debian
+### Ubuntu/Debian com MariaDB
 
 ```bash
 sudo apt update
-sudo apt install php php-mysql php-fileinfo mysql-server zip
+sudo apt install php-cli php-mysql mariadb-server
 ```
 
-No Windows, pode-se usar uma instalação tradicional de PHP e MySQL/MariaDB ou um pacote local como XAMPP. Docker não é necessário.
+No Windows, uma instalação de PHP e MySQL/MariaDB ou um ambiente local como XAMPP pode fornecer os mesmos pré-requisitos. Os comandos abaixo usam o servidor embutido do PHP. Veja os ambientes validados em **Limitações conhecidas**.
 
 ## Instalação
 
-Execute os comandos a partir da raiz deste repositório.
+Execute os comandos na pasta que contém este README, tanto no repositório quanto na distribuição. Use um banco local dedicado à demonstração. Com MariaDB, use o cliente `mariadb` no lugar de `mysql`. Se o administrador local do MariaDB for autenticado pelo sistema, use `sudo mariadb` nos passos administrativos.
 
 1. Crie banco e tabelas com um usuário administrativo do MySQL:
 
@@ -78,8 +72,7 @@ Execute os comandos a partir da raiz deste repositório.
 
    ```sql
    CREATE USER 'painel_enade'@'localhost' IDENTIFIED BY 'escolha-uma-senha-local';
-   GRANT ALL PRIVILEGES ON painel_enade.* TO 'painel_enade'@'localhost';
-   FLUSH PRIVILEGES;
+   GRANT SELECT, INSERT, UPDATE, DELETE ON painel_enade.* TO 'painel_enade'@'localhost';
    ```
 
    Para executar o bloco acima: `mysql -u root -p`.
@@ -96,12 +89,13 @@ Execute os comandos a partir da raiz deste repositório.
    cp app/config/config.example.php app/config/config.php
    ```
 
-   Edite `app/config/config.php` e informe host, porta, banco, usuário e senha locais. Não versione esse arquivo.
+   Edite `app/config/config.php`. Na instalação padrão, use host `127.0.0.1`, porta `3306`, banco e usuário `painel_enade` e a senha escolhida no passo 2. Mantenha esse arquivo local.
 
 5. Inicie o servidor embutido do PHP:
 
    ```bash
-   php -S 127.0.0.1:8000 -t app app/router.php
+   php -d display_errors=0 -d log_errors=1 -d upload_max_filesize=2M -d post_max_size=8M \
+     -S 127.0.0.1:8000 -t app app/router.php
    ```
 
 6. Acesse [http://127.0.0.1:8000](http://127.0.0.1:8000).
@@ -122,14 +116,6 @@ A senha é armazenada apenas como hash bcrypt no SQL. Essas são credenciais fic
 
 A interface calcula participação por `participantes / inscritos × 100`, tratando divisão por zero. O valor arredondado de duas casas também é armazenado para preservar literalmente o CSV e é protegido por uma restrição de consistência. `DECIMAL(8,5)` preserva o conceito contínuo e `DECIMAL(10,5)` preserva notas como `51.55465`. A combinação oferta/ano é única.
 
-Comparação automatizada de todos os campos após instalar e configurar o banco:
-
-```bash
-php scripts/comparar_csv_mysql.php
-```
-
-Resultado esperado: 22 registros, 4 oficiais, 18 simulados e 462 campos comparados sem divergência.
-
 Consultas úteis de conferência após a carga:
 
 ```sql
@@ -141,18 +127,26 @@ SELECT o.codigo_oferta, r.* FROM resultados r JOIN ofertas o ON o.id = r.oferta_
 
 ## Uploads e anexos
 
-- Formatos: PDF, PNG, JPG e JPEG; tamanho máximo de 2 MB.
+- Formatos aceitos: PDF, PNG, JPG e JPEG. O limite é de 2 MiB (2.097.152 bytes). A página 2 do enunciado menciona 5 MB. O projeto segue o limite de 2 MB das seções específicas das páginas 4 e 7.
 - Extensão e MIME real são validados no servidor.
 - O nome original aparece na interface; o nome armazenado é aleatório para uploads do usuário.
-- Arquivos ficam em `app/uploads/`; `.htaccess` nega acesso direto no Apache e `app/router.php` aplica o mesmo bloqueio no servidor embutido do PHP.
+- Arquivos ficam em `app/uploads/`. O roteador aplica o bloqueio de acesso direto no servidor embutido e o projeto inclui uma regra `.htaccess` para instalações Apache que aceitam essa configuração.
 - A interface entrega o conteúdo somente pela rota autenticada `acoes/anexo.php`. Em Nginx, configure também a negação direta de `/uploads/`.
 - Ao substituir/remover um anexo, o arquivo antigo é excluído somente depois da atualização bem-sucedida no banco.
 - Ao excluir uma ação, primeiro o registro é excluído em transação; depois o arquivo associado é removido. Falhas são registradas no log do PHP.
 - `exemplo-plano-acompanhamento.pdf` é material fictício de demonstração e está identificado dessa forma no próprio arquivo e no cadastro.
 
-O PHP precisa de permissão de escrita em `app/uploads/`.
+O PHP precisa de permissão de escrita em `app/uploads/`. Para configurar o PHP por `php.ini`, use:
 
-## Estrutura
+```ini
+file_uploads = On
+upload_max_filesize = 2M
+post_max_size = 8M
+```
+
+`upload_max_filesize` limita cada arquivo. `post_max_size` limita a requisição inteira, incluindo os campos e a codificação do formulário, portanto precisa ser maior que o limite individual. O comando de execução aplica esses valores no servidor embutido e envia os erros do PHP ao log para que o aplicativo possa responder com uma mensagem de tamanho quando exceder o limite total. Após ajustes no `php.ini`, reinicie o servidor.
+
+## Estrutura da distribuição
 
 ```text
 README.md
@@ -164,8 +158,7 @@ app/
   assets/       CSS, JavaScript e Bootstrap local
   uploads/      anexos protegidos
 banco/          estrutura.sql e dados_iniciais.sql
-docs/           contribuicoes.pdf, roteiro e validação
-scripts/        gerar-zip.sh
+docs/           contribuicoes.pdf
 ```
 
 ## Segurança e validações
@@ -177,41 +170,14 @@ scripts/        gerar-zip.sh
 - Cookie de sessão `HttpOnly`, `SameSite=Lax` e `Secure` quando HTTPS estiver ativo.
 - Uploads sem tipos executáveis e com `X-Content-Type-Options: nosniff` na entrega.
 
-## Demonstração
-
-O roteiro de até 8 minutos está em `docs/roteiro-demonstracao.md`. As contribuições individuais estão deliberadamente marcadas como pendentes em `docs/contribuicoes.pdf`: devem ser preenchidas pela equipe com as atividades reais, sem atribuições inventadas.
-
-## Gerar o ZIP final
-
-Antes de empacotar:
-
-1. execute a instalação, o comparador CSV↔MySQL e os testes descritos abaixo;
-2. preencha as contribuições reais em `docs/contribuicoes.txt` e gere novamente o PDF;
-3. confira se `app/config/config.php` e credenciais locais não serão incluídos.
-
-Regerar o PDF de contribuições no macOS:
-
-```bash
-cupsfilter docs/contribuicoes.txt > docs/contribuicoes.pdf
-```
-
-Gerar o pacote:
-
-```bash
-chmod +x scripts/gerar-zip.sh
-./scripts/gerar-zip.sh
-```
-
-O script interrompe o processo enquanto houver “PENDENTE” no arquivo de contribuições. O resultado será `DW_Grupo05_PainelENADE.zip`, contendo uma única pasta raiz com esse mesmo nome, sem `.git`, configuração local, a pasta `materiais/`, scripts de desenvolvimento, caches ou arquivos temporários.
-
 ## Checklist de testes manuais
 
 1. login correto e incorreto; acesso direto a `dashboard.php`; logout;
 2. filtros de ambas as ofertas e todos os anos, inclusive um estado sem dados quando aplicável;
-3. alternância entre série completa e somente registros oficiais;
+3. alternância entre série completa e somente registros oficiais no histórico, incluindo oferta com apenas uma edição oficial;
 4. conferência visual dos cards, histórico, gráfico, desempenho, síntese e cobertura;
 5. cadastro, detalhe, edição e exclusão de ação;
-6. upload válido, arquivo maior que 2 MB, extensão inválida, MIME divergente, manutenção, substituição e remoção;
+6. upload válido, arquivo maior que 2 MiB, extensão inválida, MIME divergente, manutenção, substituição e remoção;
 7. tentativa de abrir anexo sem autenticação;
 8. recarregamento para confirmar persistência;
 9. larguras de desktop e celular; console do navegador sem erros;
@@ -219,7 +185,33 @@ O script interrompe o processo enquanto houver “PENDENTE” no arquivo de cont
 
 ## Limitações conhecidas
 
-- O ambiente usado para a validação não possuía PHP nem MySQL instalados nativamente; os testes foram executados em PHP 8.3 e MySQL 8.4 oficiais, isolados em contêineres temporários.
-- O pacote `materiais/` é mantido no repositório para auditoria, mas não é incluído pelo script no ZIP final, conforme a estrutura de entrega do professor.
-- O protótipo é uma referência visual, não uma especificação pixel a pixel; o painel preserva seus blocos, identidade e hierarquia em uma implementação responsiva.
-- Não há cadastro, recuperação de senha ou perfis, pois não fazem parte do escopo.
+- A execução foi validada com PHP 8.3 e MySQL 8.4 em contêineres isolados, usando o servidor embutido do PHP e o Chrome. As instruções de instalação nativa, o MariaDB e outras combinações de versões são opções de compatibilidade sem validação prática nesta etapa.
+- A demonstração usa a base didática híbrida e uma conta local única.
+
+## Desenvolvimento e empacotamento — somente no repositório
+
+Esta seção usa arquivos de desenvolvimento que ficam fora da distribuição. Com o banco carregado e a conexão configurada, rode `php scripts/comparar_csv_mysql.php`. O resultado esperado é de 462 campos comparados sem divergência em 22 registros, dos quais 4 são oficiais e 18 simulados.
+
+O roteiro de até oito minutos está em `docs/roteiro-demonstracao.md`. Use uma ação temporária para testar exclusão. Se a ação inicial já tiver sido excluída, restaure o arquivo abaixo e faça uma nova carga em um banco descartável. Reaplicar a carga em um banco usado pode sobrescrever as ações iniciais.
+
+```bash
+cp materiais/anexos/exemplo-plano-acompanhamento.pdf app/uploads/
+```
+
+Preencha `docs/contribuicoes.txt` com as atividades efetivamente realizadas por cada um dos quatro integrantes e revise o texto com a equipe. No macOS, gere o PDF e confira o conteúdo e o limite de duas páginas:
+
+```bash
+cupsfilter -m application/pdf docs/contribuicoes.txt > docs/contribuicoes.pdf.tmp &&
+  mv docs/contribuicoes.pdf.tmp docs/contribuicoes.pdf
+open docs/contribuicoes.pdf
+```
+
+Com `zip` e `unzip` disponíveis, gere e valide o pacote. O número 05 é provisório. Se a identificação final for diferente, alinhe as referências do projeto e passe os dois dígitos confirmados ao script.
+
+```bash
+./scripts/gerar-zip.sh 05
+unzip -t DW_Grupo05_PainelENADE.zip
+unzip -l DW_Grupo05_PainelENADE.zip
+```
+
+O script exige que a pendência seja removida do texto e que o PDF esteja atualizado. O ZIP contém apenas a árvore da distribuição e copia o PDF de demonstração a partir da referência, mesmo se o arquivo de trabalho em `app/uploads/` tiver sido removido. Antes do envio, extraia o ZIP em outra pasta e confirme o login e a abertura do anexo inicial em um banco limpo.

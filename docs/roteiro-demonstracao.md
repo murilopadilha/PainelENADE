@@ -13,7 +13,7 @@ As falas abaixo dividem o tempo, não atribuem autoria do desenvolvimento. Ajust
 - Filtrar Psicologia em 2015, 2018 e 2022 e mostrar cards, desempenho, síntese e histórico.
 - Destacar a série oficial conferida no CSV: `2,5293`/faixa 3 em 2015, queda para `1,84492`/faixa 2 em 2018 e recuperação para `2,247`/faixa 3 em 2022.
 - Apontar a redução de participação de `98,85%` em 2018 para `81,82%` em 2022: diferença de 17,03 pontos percentuais, sem atribuir causalidade.
-- Mostrar a opção “Somente oficiais” e explicar a mensagem de série oficial limitada quando houver apenas um registro.
+- Ativar “Exibir somente resultados oficiais no histórico”. Explicar que a opção afeta a tabela e o gráfico e que os cards mantêm a edição selecionada. Ao mudar para Serviço Social, mostrar o aviso de série limitada a uma edição.
 
 ## 3. Murilo Padilha — comparação e cobertura (3:30–5:00)
 
@@ -24,7 +24,7 @@ As falas abaixo dividem o tempo, não atribuem autoria do desenvolvimento. Ajust
 
 ## 4. Gabriel Mello — CRUD, upload e encerramento (5:00–7:40)
 
-- Cadastrar uma ação com validação de campos e um anexo permitido.
+- Cadastrar uma ação temporária com validação de campos e um anexo de até 2 MiB. Preservar a ação inicial e seu PDF.
 - Abrir o detalhe e o anexo autenticado; editar situação e substituir/remover o anexo.
 - Excluir a ação temporária e mostrar a confirmação.
 - Reduzir a janela para demonstrar responsividade e encerrar com logout.

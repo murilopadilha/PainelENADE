@@ -8,7 +8,11 @@ $offers = all_offers();
 $defaultOffer = filter_input(INPUT_GET, 'oferta', FILTER_VALIDATE_INT) ?: '';
 $errors = [];
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+$isPost = $_SERVER['REQUEST_METHOD'] === 'POST';
+if ($isPost && action_post_too_large()) {
+    http_response_code(413);
+    $errors['form'] = 'O formulário excede o limite de envio do PHP. Use um anexo de até 2 MiB e confira a configuração de upload no README.';
+} elseif ($isPost) {
     verify_csrf();
     $errors = validate_action($_POST);
     $uploaded = [null, null];
@@ -20,10 +24,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $id = (int) db()->lastInsertId();
             flash('success', 'Ação cadastrada com sucesso.');
             redirect('acoes/visualizar.php?id=' . $id);
+        } catch (UploadException $exception) {
+            $errors['anexo'] = $exception->getMessage();
         } catch (Throwable $exception) {
             if ($uploaded[1]) remove_stored_file($uploaded[1]);
-            $errors['anexo'] = $exception instanceof UploadException ? $exception->getMessage() : 'Não foi possível cadastrar a ação.';
-            if (!$exception instanceof UploadException) error_log($exception->getMessage());
+            http_response_code(500);
+            $errors['form'] = 'Não foi possível cadastrar a ação. Tente novamente.';
+            error_log($exception->getMessage());
         }
     }
 }
